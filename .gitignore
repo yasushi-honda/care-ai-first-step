@@ -11,3 +11,6 @@
 
 # Local development screenshots (Playwright MCP captures, not deployed)
 /*.png
+
+# direnv local environment (per-machine account/config, not shared)
+.envrc

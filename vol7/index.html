@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja" class="vol7">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vol.7 作りたい資料を作る｜NotebookLM編 | 介護×AI はじめの一歩</title>
+    <meta name="description" content="介護×AI講座の第7回。NotebookLMを使って、運営推進会議の資料などを『簡単に』『詳しく』『2枚にぎゅっと』作り変えるワーク編。透かしを消す裏技（Canvaマジックレイヤー）も紹介します。">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/style.css">
+    <style>
+        /* Vol.7専用カラー（Amber — 資料・創作・仕立て直し） */
+        header { background: linear-gradient(135deg, #F57F17 0%, #F9A825 50%, #FFCA28 100%); }
+        .step-number { background: #FF8F00; }
+        .detail-section { border-top-color: #FF8F00; }
+        nav a:hover, nav a.active { background: #FFF8E1; color: #F57F17; border-color: #FF8F00; }
+        .series-nav a:hover { background: #FFF8E1; }
+        .progress-dot.active { background: #FF8F00; }
+        .workflow { background: #FFF8E1; }
+        .workflow-title { color: #F57F17; }
+        .workflow-num { background: #FF8F00; }
+        .workflow-link { background: #FF8F00; }
+        .workflow-link:hover { background: #F57F17; }
+        .highlight-box.info { background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%); border-left-color: #FF8F00; }
+        .term { color: #FF8F00; border-bottom-color: #FF8F00; }
+        .glossary-item { border-left-color: #FF8F00; }
+        .glossary-term { color: #FF8F00; }
+        .section-header h2 { color: #F57F17; }
+        h3 { border-left-color: #FF8F00; }
+        .text-primary { color: #FF8F00; }
+        .copy-btn { background: #FF8F00; }
+        .copy-btn:hover { background: #F57F17; }
+        .prompt-label { background: #FF8F00; }
+        .scroll-btn.to-top { background: #FF8F00; }
+        .scroll-btn.to-top:hover { background: #F57F17; }
+        .link-card:hover { border-color: #FF8F00; }
+        .link-arrow { color: #FF8F00; }
+        .problem-text .solution { color: #FF8F00; }
+        .workflow-list-num { background: #FF8F00; }
+        /* 参考リンク */
+        .reference-links li { margin-bottom: 12px; line-height: 1.5; }
+        .reference-links li:last-child { margin-bottom: 0; }
+        .reference-links a { color: #F57F17; font-weight: 500; text-decoration: underline; word-break: break-word; }
+        .reference-links a:hover { color: #FF8F00; }
+        .reference-links .ref-source { display: inline-block; margin-top: 2px; font-size: 12px; color: #757575; }
+        /* ダミー資料ボックス */
+        .sample-doc { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 8px; padding: 16px 18px; margin: 12px 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        /* Vol別振り返りカード */
+        .recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 16px 0 8px; }
+        .recap-card { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 12px; padding: 18px 20px; }
+        .recap-card .recap-vol { display: inline-block; background: #FF8F00; color: white; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+        .recap-card .recap-desc { font-size: 14px; color: #555; line-height: 1.7; }
+    </style>
+</head>
+<body>
+    <!-- シリーズナビゲーション -->
+    <div class="series-nav">
+        <div class="series-nav-inner">
+            <a href="/" class="series-nav-item nav-list">一覧</a>
+            <a href="/vol6/" class="series-nav-item">&larr; Vol.6</a>
+            <div class="series-progress">
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.1"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.2"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.3"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.4"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.5"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.6"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot active" title="Vol.7"></span></div>
+            </div>
+            <span class="series-nav-item disabled">Vol.8 &rarr;</span>
+        </div>
+    </div>
+
+    <header id="top">
+        <div class="header-content">
+            <div class="badge">Vol.7・約2時間</div>
+            <h1>介護×AI 作りたい資料を作る</h1>
+            <p>NotebookLMで、資料を"簡単に・詳しく・ぎゅっと"仕立て直す</p>
+        </div>
+    </header>
+
+    <nav role="navigation" aria-label="メインナビゲーション">
+        <ul>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('intro')" onkeydown="handleNavKey(event, 'intro')">はじめに</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('overview')" onkeydown="handleNavKey(event, 'overview')">プログラム</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('details')" onkeydown="handleNavKey(event, 'details')">詳細</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('glossary')" onkeydown="handleNavKey(event, 'glossary')">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="intro" class="container">
+            <div class="section-header">
+                <h2><span class="icon">👋</span>はじめに</h2>
+                <p>"使う"から"作ってみる"へ。今日は自分が本当に欲しい資料をAIと一緒に仕立てます</p>
+            </div>
+
+            <div class="card intro-card animate-on-scroll">
+                <p class="text-lg">Vol.6の振り返りで、皆さんから「<strong>今回みたいに、実際にワークして何か作ってみたい</strong>」という声をいただきました。<br>そこで今日 Vol.7 のお題は、<strong>「作りたい資料を作る！」</strong>です。</p>
+                <p class="text-lg">道具は Vol.3 でおなじみの <strong>NotebookLM</strong>。「<strong>簡単にする</strong>」「<strong>詳しくする</strong>」「<strong>2枚にぎゅっと圧縮する</strong>」の3方向から、資料の仕立て直しを体験します。</p>
+                <p>さらに今日は<strong>おまけの裏技タイム</strong>もあります。NotebookLMの出力に入る"透かしマーク"を消す方法を、講師がデモでご紹介します。</p>
+            </div>
+
+            <h3>Vol.1〜Vol.6でやってきたこと（復習）</h3>
+            <div class="card animate-on-scroll">
+                <div class="recap-grid">
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.1</span>
+                        <div class="recap-desc">Gemini・AI Studio で AI と会話、記録、画像生成を体験</div>
+                    </div>
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.2</span>
+                        <div class="recap-desc">画像編集、自社 Web ページ作成、AI チャットボット追加</div>
+                    </div>
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.3</span>
+                        <div class="recap-desc">NotebookLM でリサーチ、ポッドキャスト、マインドマップ <strong>← 今日活きます！</strong></div>
+                    </div>
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.4</span>
+                        <div class="recap-desc">ログイン・データ保存付きの本格アプリを Build で作成</div>
+                    </div>
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.5</span>
+                        <div class="recap-desc">Gem × NotebookLM で施設の頭脳を持った AI アシスタント</div>
+                    </div>
+                    <div class="recap-card">
+                        <span class="recap-vol">Vol.6</span>
+                        <div class="recap-desc">ここまでの振り返り、NotebookLM Studio の棚卸し</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 id="security-rule">⚠️ 今日いちばん大事なルール</h3>
+            <div class="highlight-box warning animate-on-scroll">
+                <strong>🚫 本物の利用者情報・運営情報を入力しない</strong>
+                <p class="mb-sm">今日は<strong>架空の「運営推進会議資料」サンプル</strong>を使って練習します。実在の利用者名・数値・スタッフ名は絶対に入力しないでください。</p>
+                <p class="mb-0">ご自身の施設の本物の資料で試したい場合は、今日の練習で流れをつかんだうえで、<strong>Google Workspace など個人情報を安全に扱える環境</strong>で改めて行ってください（Vol.5 の環境比較を参照）。</p>
+            </div>
+
+            <h3>今日のゴール</h3>
+            <div class="highlight-box tip animate-on-scroll">
+                <strong>🎯 2時間後にできるようになること</strong>
+                <ul>
+                    <li>NotebookLM に資料を読み込ませ、<strong>「簡単に」「詳しく」の2方向</strong>で作り変えられる</li>
+                    <li>NotebookLM の<strong>インフォグラフィック機能</strong>で、資料を「2枚にぎゅっと」visual化できる</li>
+                    <li>NotebookLM の<strong>出力に透かしが入る理由</strong>と、非公式な対処法があることを知る</li>
+                    <li>資料作りにも<strong>個人情報を入れない原則</strong>があることを理解できる</li>
+                    <li>この作り方を、<strong>他の資料（議事録・施設だより・家族向け報告）</strong>にも展開できる発想を持てる</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="overview" class="container">
+            <div class="section-header">
+                <h2><span class="icon">📚</span>プログラム概要</h2>
+                <p>NotebookLMで資料を仕立て直すワークと、おまけの裏技タイム</p>
+            </div>
+            <div class="program-overview">
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step1')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step1')"><div class="step-number">1</div><div class="step-content"><div class="step-title">オープニング（活用シェア）</div><div class="step-desc">「最近 AI 使ってますか？」を一人ずつ。Vol.6からの続き</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step2')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step2')"><div class="step-number">2</div><div class="step-content"><div class="step-title">今日のゴール確認＋NotebookLM最新情報</div><div class="step-desc">インフォグラフィック機能など、2026年3月以降の新機能を紹介</div></div><div class="step-time">10分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step3')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step3')"><div class="step-number">3</div><div class="step-content"><div class="step-title">メインワーク：運営推進会議資料を仕立て直す【本編】</div><div class="step-desc">架空資料をソース投入し「簡単に」「詳しく」「2枚にぎゅっと」を体験</div></div><div class="step-time">40分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step program-step-break animate-on-scroll" onclick="scrollToSection('step4')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step4')"><div class="step-number">4</div><div class="step-content"><div class="step-title">休憩 ☕</div><div class="step-desc">一息つきましょう</div></div><div class="step-time">10分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step5')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step5')"><div class="step-number">5</div><div class="step-content"><div class="step-title">裏技タイム：透かしを消す（講師デモ）</div><div class="step-desc">Canva マジックレイヤーを使った非公式な対処法を紹介</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step6')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step6')"><div class="step-number">6</div><div class="step-content"><div class="step-title">用途別展開＋まとめ＋次回予告</div><div class="step-desc">議事録・施設だより・家族向け資料などへの応用アイデア</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+            </div>
+        </section>
+
+        <section id="details" class="container-narrow">
+            <div class="section-header">
+                <h2><span class="icon">📖</span>プログラム詳細</h2>
+                <p>各ステップの内容と、操作手順を確認</p>
+            </div>
+
+            <!-- Step 1: オープニング -->
+            <div id="step1" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">1</div><div class="detail-header-content"><h3>オープニング（活用シェア）</h3><div class="time">⏱ 20分</div></div></div>
+                <p>Vol.6に引き続き、<strong>アイスブレイクを兼ねた活用シェア</strong>から始めます。</p>
+
+                <div class="highlight-box info">
+                    <strong>💬 一人ひとりに伺います</strong>
+                    <p class="mb-sm">「<strong>最近、AI 使ってますか？</strong>」を、お一人ずつ伺います。</p>
+                    <p class="mb-0">使っていれば「何を、どんなふうに」を一言。使っていなければ「使ってないです」だけで全然 OK です。<strong>正解はありません</strong>、現状をそのまま教えてください。</p>
+                </div>
+            </div>
+
+            <!-- Step 2: 今日のゴール確認＋NotebookLM最新情報 -->
+            <div id="step2" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">2</div><div class="detail-header-content"><h3>今日のゴール確認＋NotebookLM最新情報</h3><div class="time">⏱ 10分</div></div></div>
+                <p>本編に入る前に、<strong>NotebookLM Studio の棚卸し</strong>（Vol.6で実施済み）に、<strong>新しく追加された機能</strong>を1つ足しておさらいします。</p>
+
+                <div class="highlight-box info">
+                    <strong>🛠️ Studio で生成できるもの（Vol.6時点＋New）</strong>
+                    <ul class="mb-0">
+                        <li>音声概要／マインドマップ／動画概要／ブリーフィング ドキュメント／学習ガイド／FAQ／レポート</li>
+                        <li><strong>🆕 インフォグラフィック</strong> ── 資料の要点を1枚の図解にまとめる機能。<strong>2026年3月</strong>に、10種類のビジュアルスタイル（エディトリアル・スクラップブック・サイバーパンク・スケッチ・かわいい 等）から選べるようになりました</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>📰 このインフォグラフィック機能、実は前回すでに登場してました</strong>
+                    <p class="mb-0">前回セッションのアイスブレイクで、講師が「最近のニュースをまとめた1枚」を作ってお見せしたのが、まさにこの機能です。今日は皆さんの手で実際に触っていただきます。</p>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>📚 出典（一次ソース）</strong>
+                    <ul class="mb-0 reference-links">
+                        <li><a href="https://workspaceupdates.googleblog.com/2026/03/new-ways-to-customize-and-interact-with-your-content-in-NotebookLM.html" target="_blank" rel="noopener noreferrer">New ways to customize and interact with your content in NotebookLM</a><br><span class="ref-source">Google Workspace Updates（2026年3月・一次ソース）</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 3: メインワーク -->
+            <div id="step3" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">3</div><div class="detail-header-content"><h3>メインワーク：運営推進会議資料を仕立て直す【本編】</h3><div class="time">⏱ 40分</div></div></div>
+                <p>今日の主役ワークです。<strong>架空の「運営推進会議資料」</strong>を題材に、NotebookLMで<strong>「簡単に」「詳しく」「2枚にぎゅっと」</strong>の3方向に仕立て直します。</p>
+
+                <div class="highlight-box tip">
+                    <strong>✨ 今日の感動ポイント</strong>
+                    <ul class="mb-0">
+                        <li>同じ資料が、<strong>読む相手・使う場面に合わせて姿を変える</strong></li>
+                        <li>難しい文章を書き直す作業から、<strong>「AIに何を頼むか」を考える作業</strong>に変わる</li>
+                    </ul>
+                </div>
+
+                <div class="workflow">
+                    <div class="workflow-title">📍 このステップの流れ</div>
+                    <div class="workflow-steps">
+                        <div class="workflow-step"><div class="workflow-num">1</div><div class="workflow-text"><strong>NotebookLM で新しいノートブックを作成</strong>（3分）<br><a href="https://notebooklm.google/" target="_blank" rel="noopener noreferrer" class="workflow-link">NotebookLM を開く</a></div></div>
+                        <div class="workflow-step"><div class="workflow-num">2</div><div class="workflow-text"><strong>下のダミー資料をソースとして貼り付け</strong>（5分）<br>「ソースを追加」→「テキストを貼り付け」で、下の架空サンプルをそのままコピー＆ペースト</div></div>
+                        <div class="workflow-step"><div class="workflow-num">3</div><div class="workflow-text"><strong>「簡単に」を試す</strong>（8分）<br>チャット欄に下の「簡単にする」プロンプトを投げる</div></div>
+                        <div class="workflow-step"><div class="workflow-num">4</div><div class="workflow-text"><strong>「詳しく」を試す</strong>（8分）<br>チャット欄に下の「詳しくする」プロンプトを投げて、出力の違いを見比べる</div></div>
+                        <div class="workflow-step"><div class="workflow-num">5</div><div class="workflow-text"><strong>「2枚にぎゅっと」を試す</strong>（10分）<br>右側の Studio パネルで「インフォグラフィック」を選び、スタイルを1つ選んで生成。仕上がりが気になったら、下の追加指示プロンプト③をチャットに投げて微調整</div></div>
+                        <div class="workflow-step"><div class="workflow-num">6</div><div class="workflow-text"><strong>感想シェア</strong>（6分）<br>「どれが一番使えそうか」「実際の資料ならどれを使うか」を軽くシェア</div></div>
+                    </div>
+                </div>
+
+                <div class="prompt-group">
+                    <div class="prompt-group-title">📄 ワーク素材（架空・研修用サンプル）</div>
+                    <div class="highlight-box warning" style="margin-bottom: 16px;">
+                        <strong>⚠️ すべて架空のデータです</strong>
+                        <p class="mb-0">日付・人数・件数はすべてサンプルです。実際の会議資料をお持ちの方も、<strong>今日はこのサンプルで練習</strong>してください（安全ルール参照）。</p>
+                    </div>
+                    <div class="prompt-card">
+                        <div class="prompt-label">ソース ── 運営推進会議資料（架空）</div>
+                        <div class="prompt-text sample-doc">【運営推進会議資料（架空・研修用サンプル）】
+開催日：2026年〇月〇日（第2〇曜日）14:00〜15:00
+場所：多目的ホール
+出席者：施設長、生活相談員、看護職員、介護職員代表、利用者家族代表2名、地域包括支援センター職員、民生委員、市町村担当者
+
+1. 稼働状況報告
+デイサービス利用者数：登録45名、月間平均利用率82%（前月比+3pt）
+ショートステイ：登録定員10床、稼働率75%
+
+2. 行事・活動報告
+〇月〇日：季節の行事（七夕飾り制作）実施、参加者28名
+〇月〇日：地域交流会（近隣小学校との合同企画）実施
+
+3. 事故・ヒヤリハット報告
+当月発生件数：転倒1件（軽微、外傷なし）、誤薬0件
+ヒヤリハット報告：3件（送迎車乗降時の見守り強化で対応済み）
+
+4. 感染症対策
+当月の感染症発生：なし
+インフルエンザ・感染性胃腸炎に関する注意喚起を家族向けに掲示
+
+5. 意見交換
+家族代表より：送迎時間の希望に関する相談
+地域包括支援センターより：地域の見守りネットワークとの連携状況を共有
+
+6. 次回開催予定
+次回：2026年〇月〇日（第2〇曜日）14:00〜</div>
+                        <button class="copy-btn" onclick="copyPrompt(this)" aria-label="サンプル資料をクリップボードにコピー">コピーする</button>
+                    </div>
+                </div>
+
+                <div class="prompt-group">
+                    <div class="prompt-group-title">🛠️ 仕立て直しプロンプト集</div>
+                    <div class="prompt-card"><div class="prompt-label">① 簡単にする</div><div class="prompt-text">この資料を、要点だけを300字程度に要約してください。専門用語は避け、初めて読むご家族にもわかる言葉にしてください。</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                    <div class="prompt-card"><div class="prompt-label">② 詳しくする</div><div class="prompt-text">この資料の中で、次回の運営推進会議までに施設として深掘りして検討すべき論点を3つ挙げ、それぞれなぜ重要か理由も添えて詳しく説明してください。</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                    <div class="prompt-card"><div class="prompt-label">③ 2枚にぎゅっと（インフォグラフィック後の追加指示例）</div><div class="prompt-text">もっとシンプルなレイアウトにして、数字の部分を大きく目立たせてください。</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>💡 ポイント</strong>
+                    <p class="mb-0">「①簡単に」は<strong>家族・地域向け</strong>、「②詳しく」は<strong>施設内の検討資料</strong>、「③2枚にぎゅっと」は<strong>会議で配る一覧資料</strong>、というように<strong>読む相手で使い分ける</strong>のがコツです。</p>
+                </div>
+            </div>
+
+            <!-- Step 4: 休憩 -->
+            <div id="step4" class="detail-section detail-section-compact detail-section-break animate-on-scroll">
+                <div class="detail-header"><div class="step-number">4</div><div class="detail-header-content"><h3>休憩 ☕</h3><p style="margin: 8px 0 0 0; color: #795548;">一息つきましょう。水分補給やストレッチをどうぞ。</p></div></div>
+            </div>
+
+            <!-- Step 5: 裏技タイム -->
+            <div id="step5" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">5</div><div class="detail-header-content"><h3>裏技タイム：透かしを消す（講師デモ）</h3><div class="time">⏱ 20分</div></div></div>
+                <p>NotebookLM のインフォグラフィックやスライドには、<strong>右下などに透かしマーク（ロゴ）</strong>が入ります。「これを消したい」という声にお応えして、非公式な対処法をご紹介します。</p>
+
+                <div class="highlight-box warning">
+                    <strong>⚠️ このステップは講師デモのみ（皆さんの操作はありません）</strong>
+                    <p class="mb-0">紹介する方法には <strong>Canva の有料プラン（Canva Pro 以上）</strong>が必要で、無料プランでは使えません。今日は講師の画面共有で流れだけご覧ください。ご自宅で試したい方は、Canva の無料トライアルなどをご活用ください。</p>
+                </div>
+
+                <h3 style="margin-top: 24px;">そもそも、なぜ透かしが入るの？</h3>
+                <div class="highlight-box info">
+                    <strong>💡 無料プラン・通常の有料プランでは、透かし入りが標準仕様です</strong>
+                    <p class="mb-0">解説記事の中には「上位プラン『AI Ultra』（2026年5月改定で月額$100〜$200）に加入すると透かしが消える」という情報も見かけますが、<strong>Google公式ページではNotebookLMの透かし解除について明記されていません</strong>。確実な公式情報とは言い切れないため、今日は無料でできる範囲の対処法（Canvaマジックレイヤー）をご紹介します。</p>
+                </div>
+
+                <h3>Canva の「マジックレイヤー」を使う方法</h3>
+                <div class="workflow">
+                    <div class="workflow-title">📍 デモの流れ（Canva Pro 以上が必要）</div>
+                    <div class="workflow-steps">
+                        <div class="workflow-step"><div class="workflow-num">1</div><div class="workflow-text"><strong>NotebookLM の出力を画像で書き出す</strong><br>インフォグラフィックやスライドを PNG／JPEG 形式でダウンロード</div></div>
+                        <div class="workflow-step"><div class="workflow-num">2</div><div class="workflow-text"><strong>Canva に画像を読み込み、「マジックレイヤー」を実行</strong><br>画像を選択 →「画像を編集」→「マジックレイヤー」。3〜5秒ほどでパーツごとに分解される</div></div>
+                        <div class="workflow-step"><div class="workflow-num">3</div><div class="workflow-text"><strong>透かし部分のレイヤーを選択して削除</strong><br>ロゴだけが1つの部品として独立するので、選んで消すだけ</div></div>
+                        <div class="workflow-step"><div class="workflow-num">4</div><div class="workflow-text"><strong>崩れた文字はテキストボックスで打ち直す</strong><br>小さい文字や装飾フォントは分解時に崩れることがあるため、その部分だけ手直し</div></div>
+                    </div>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>💡 使うときのマナー</strong>
+                    <p class="mb-0">透かしを消して使う場合は、資料のどこかに<strong>「AI生成（NotebookLM使用）」</strong>のような一言を添えておくと安心です。AIが作った資料だと分かるようにしておくことは、家族や関係者への誠実な情報開示にもなります。</p>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>📚 出典（一次ソース）</strong>
+                    <ul class="mb-0 reference-links">
+                        <li><a href="https://www.canva.com/help/editable-magic-layers/" target="_blank" rel="noopener noreferrer">Turn images into editable layers with Magic Layers</a><br><span class="ref-source">Canva Help Center（一次ソース、Canva Pro/Teams/Education/Nonprofit 限定機能）</span></li>
+                        <li><a href="https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/" target="_blank" rel="noopener noreferrer">Everything new in our Google AI subscriptions, fresh from I/O 2026</a><br><span class="ref-source">Google 公式ブログ（一次ソース、AI Ultra 月額$100/$200への価格改定。NotebookLMの透かし解除については記載なし）</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 6: まとめ -->
+            <div id="step6" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">6</div><div class="detail-header-content"><h3>用途別展開＋まとめ＋次回予告</h3><div class="time">⏱ 20分</div></div></div>
+                <p>今日の「簡単に／詳しく／2枚にぎゅっと」は、<strong>運営推進会議資料だけのものではありません</strong>。同じやり方で、いろんな資料に応用できます。</p>
+
+                <h3>他にも応用できる資料アイデア</h3>
+                <div class="card animate-on-scroll">
+                    <ul class="problem-list">
+                        <li><span class="problem-icon">📋</span><div class="problem-text"><div class="problem">会議・委員会の議事録</div><div class="solution">→ 長い議事録を「簡単に」して欠席者に共有、「詳しく」して次回の検討材料に</div></div></li>
+                        <li><span class="problem-icon">📰</span><div class="problem-text"><div class="problem">施設だより・広報誌</div><div class="solution">→ 月次報告を「2枚にぎゅっと」インフォグラフィック化して掲示物に</div></div></li>
+                        <li><span class="problem-icon">👨‍👩‍👧</span><div class="problem-text"><div class="problem">ご家族向け報告書</div><div class="solution">→ 専門的な内容を「簡単に」して、わかりやすい言葉で共有</div></div></li>
+                        <li><span class="problem-icon">🧑‍🏫</span><div class="problem-text"><div class="problem">新人研修資料</div><div class="solution">→ マニュアルを「詳しく」深掘りして、質問集（FAQ）形式に</div></div></li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>💬 みんなで考えてみよう</strong>
+                    <p class="mb-0">「自分の業務で、いつも仕立て直しに時間がかかっている資料は何ですか？」<br>今日の3パターンのどれが使えそうか、<strong>隣の人とシェア</strong>してみましょう！</p>
+                </div>
+
+                <h3>今日のまとめ</h3>
+                <div class="highlight-box tip animate-on-scroll">
+                    <strong>🎉 今日できるようになったこと</strong>
+                    <ul>
+                        <li>NotebookLM で資料を<strong>「簡単に」「詳しく」の2方向</strong>に作り変えられた</li>
+                        <li><strong>インフォグラフィック機能</strong>で資料を「2枚にぎゅっと」visual化できた</li>
+                        <li>NotebookLM の<strong>透かしの仕組みと非公式な対処法</strong>を知った</li>
+                        <li>資料作りでも<strong>個人情報を入れない原則</strong>を確認できた</li>
+                        <li>他の資料への<strong>応用アイデア</strong>を持てた</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>💡 次回までの過ごし方（無理しない範囲で）</strong>
+                    <ul>
+                        <li>今日の3パターンのどれかを、<strong>架空データのまま</strong>もう一度触ってみる</li>
+                        <li>「本物の資料で使うにはどんな環境が必要か」、Vol.5 の環境比較を見返しておく</li>
+                        <li>「こんな資料を仕立て直したい」というアイデアがあればメモしておく</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>📅 次回予告：Vol.8</strong>
+                    <p class="mb-0">皆さんの声をもとに、次回テーマを準備します。お楽しみに！</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="glossary" class="container">
+            <div class="section-header">
+                <h2><span class="icon">📖</span>用語集</h2>
+                <p>今日出てきた新しい用語</p>
+            </div>
+            <div class="glossary-grid">
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">インフォグラフィック</div><div class="glossary-desc">NotebookLM Studio の機能の1つ。ソースの要点を1枚の図解にまとめてくれます。2026年3月から、エディトリアル・スクラップブック・サイバーパンクなど10種類のビジュアルスタイルを選べるようになりました。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">AI Ultra プラン</div><div class="glossary-desc">Google の最上位級 AI サブスクリプションプラン。2026年5月の価格改定で月額$100〜$200（用途により選択）。NotebookLMの透かしが消えるという情報もありますが、Google公式には明記されていません。今日の講座では前提にしていません。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">Canva マジックレイヤー</div><div class="glossary-desc">1枚の画像を AI が自動解析し、文字・イラスト・背景などのパーツごとに分解して個別編集できるようにする Canva の機能。Canva Pro／Teams／Education／Nonprofit のいずれかのプランが必要で、無料プランでは使えません。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">運営推進会議</div><div class="glossary-desc">地域密着型サービスなどで開催が定められている会議。利用者・家族代表、地域包括支援センター、市町村担当者などが集まり、施設の運営状況を共有し意見交換を行います。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">ブリーフィング ドキュメント</div><div class="glossary-desc">NotebookLM Studio が生成する、要点を整理した資料フォーマットの1つ。Vol.6で紹介済みですが、今日の「簡単にする」ワークでも活用できます。</div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <p>介護×AI はじめの一歩 Vol.7 | 入門講座資料</p>
+        <div class="footer-banner">
+            <a href="https://one-stream.io/user/CwGemEM3sSOZX6f5uhBm0jUJUs93/playlist/c203a473-fa9d-404e-917d-b1886ede8a84" target="_blank" rel="noopener noreferrer">
+                <img src="/public/horiemon13-gpt.png" alt="ChatGPT資格試験対策コース">
+            </a>
+        </div>
+    </footer>
+
+    <div class="scroll-buttons">
+        <button class="scroll-btn to-top" onclick="scrollToTop()" aria-label="ページトップへ戻る" title="トップへ">↑</button>
+        <button class="scroll-btn to-footer" onclick="scrollToFooter()" aria-label="フッターへ移動" title="関連講座を見る">↓</button>
+    </div>
+
+    <script>
+        function handleNavKey(event, id) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); scrollToSection(id); } }
+        function scrollToSection(id) { const element = document.getElementById(id); if (element) { const navHeight = document.querySelector('nav').offsetHeight; const seriesNavHeight = document.querySelector('.series-nav').offsetHeight; const elementPosition = element.getBoundingClientRect().top + window.pageYOffset; window.scrollTo({ top: elementPosition - navHeight - seriesNavHeight - 20, behavior: 'smooth' }); } }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToFooter() { document.getElementById('footer').scrollIntoView({ behavior: 'smooth' }); }
+        function updateScrollButtons() { const scrollTop = window.pageYOffset; const windowHeight = window.innerHeight; const documentHeight = document.documentElement.scrollHeight; const scrollBottom = documentHeight - scrollTop - windowHeight; const toTopBtn = document.querySelector('.scroll-btn.to-top'); const toFooterBtn = document.querySelector('.scroll-btn.to-footer'); if (scrollTop > 200) { toTopBtn.classList.add('visible'); } else { toTopBtn.classList.remove('visible'); } if (scrollBottom > 200) { toFooterBtn.classList.add('visible'); } else { toFooterBtn.classList.remove('visible'); } }
+        window.addEventListener('scroll', updateScrollButtons); updateScrollButtons();
+        function copyPrompt(button) { const promptCard = button.closest('.prompt-card'); const text = promptCard.querySelector('.prompt-text').textContent; navigator.clipboard.writeText(text).then(() => { const originalText = button.textContent; button.textContent = 'コピーしました！'; button.classList.add('copied'); setTimeout(() => { button.textContent = originalText; button.classList.remove('copied'); }, 2000); }).catch(err => { const textarea = document.createElement('textarea'); textarea.value = text; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea); button.textContent = 'コピーしました！'; button.classList.add('copied'); setTimeout(() => { button.textContent = 'コピーする'; button.classList.remove('copied'); }, 2000); }); }
+        const observer = new IntersectionObserver((entries) => { entries.forEach((entry, index) => { if (entry.isIntersecting) { setTimeout(() => { entry.target.classList.add('visible'); }, index * 50); } }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }); document.querySelectorAll('.animate-on-scroll').forEach(el => { observer.observe(el); });
+        document.querySelectorAll('.term').forEach(term => { term.addEventListener('click', function(e) { e.stopPropagation(); document.querySelectorAll('.term').forEach(t => { if (t !== this) t.classList.remove('active'); }); this.classList.toggle('active'); }); }); document.addEventListener('click', function(e) { if (!e.target.closest('.term')) { document.querySelectorAll('.term').forEach(t => t.classList.remove('active')); } });
+        window.addEventListener('scroll', function() { const sections = document.querySelectorAll('section[id]'); const navLinks = document.querySelectorAll('nav a'); let current = ''; sections.forEach(section => { const sectionTop = section.offsetTop; if (pageYOffset >= sectionTop - 200) { current = section.getAttribute('id'); } }); navLinks.forEach(link => { link.classList.remove('active'); const onclick = link.getAttribute('onclick'); if (onclick && onclick.includes(current)) { link.classList.add('active'); } }); });
+    </script>
+</body>
+</html>
