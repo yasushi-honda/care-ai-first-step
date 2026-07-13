@@ -47,6 +47,11 @@
         .reference-links .ref-source { display: inline-block; margin-top: 2px; font-size: 12px; color: #757575; }
         /* ダミー資料ボックス */
         .sample-doc { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 8px; padding: 16px 18px; margin: 12px 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        /* Vol別振り返りカード */
+        .recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 16px 0 8px; }
+        .recap-card { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 12px; padding: 18px 20px; }
+        .recap-card .recap-vol { display: inline-block; background: #FF8F00; color: white; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
+        .recap-card .recap-desc { font-size: 14px; color: #555; line-height: 1.7; }
     </style>
 </head>
 <body>
@@ -233,7 +238,7 @@
                         <div class="workflow-step"><div class="workflow-num">2</div><div class="workflow-text"><strong>下のダミー資料をソースとして貼り付け</strong>（5分）<br>「ソースを追加」→「テキストを貼り付け」で、下の架空サンプルをそのままコピー＆ペースト</div></div>
                         <div class="workflow-step"><div class="workflow-num">3</div><div class="workflow-text"><strong>「簡単に」を試す</strong>（8分）<br>チャット欄に下の「簡単にする」プロンプトを投げる</div></div>
                         <div class="workflow-step"><div class="workflow-num">4</div><div class="workflow-text"><strong>「詳しく」を試す</strong>（8分）<br>チャット欄に下の「詳しくする」プロンプトを投げて、出力の違いを見比べる</div></div>
-                        <div class="workflow-step"><div class="workflow-num">5</div><div class="workflow-text"><strong>「2枚にぎゅっと」を試す</strong>（10分）<br>右側の Studio パネルで「インフォグラフィック」を選び、スタイルを1つ選んで生成</div></div>
+                        <div class="workflow-step"><div class="workflow-num">5</div><div class="workflow-text"><strong>「2枚にぎゅっと」を試す</strong>（10分）<br>右側の Studio パネルで「インフォグラフィック」を選び、スタイルを1つ選んで生成。仕上がりが気になったら、下の追加指示プロンプト③をチャットに投げて微調整</div></div>
                         <div class="workflow-step"><div class="workflow-num">6</div><div class="workflow-text"><strong>感想シェア</strong>（6分）<br>「どれが一番使えそうか」「実際の資料ならどれを使うか」を軽くシェア</div></div>
                     </div>
                 </div>
@@ -306,8 +311,9 @@
                 </div>
 
                 <h3 style="margin-top: 24px;">そもそも、なぜ透かしが入るの？</h3>
-                <div class="card">
-                    <p class="mb-0">NotebookLM の出力から<strong>公式に透かしを消す方法は、現時点では上位プラン「AI Ultra」への加入のみ</strong>です。無料プラン・通常の有料プランでは、透かし入りが標準の仕様になっています。</p>
+                <div class="highlight-box info">
+                    <strong>💡 無料プラン・通常の有料プランでは、透かし入りが標準仕様です</strong>
+                    <p class="mb-0">解説記事の中には「上位プラン『AI Ultra』（2026年5月改定で月額$100〜$200）に加入すると透かしが消える」という情報も見かけますが、<strong>Google公式ページではNotebookLMの透かし解除について明記されていません</strong>。確実な公式情報とは言い切れないため、今日は無料でできる範囲の対処法（Canvaマジックレイヤー）をご紹介します。</p>
                 </div>
 
                 <h3>Canva の「マジックレイヤー」を使う方法</h3>
@@ -330,6 +336,7 @@
                     <strong>📚 出典（一次ソース）</strong>
                     <ul class="mb-0 reference-links">
                         <li><a href="https://www.canva.com/help/editable-magic-layers/" target="_blank" rel="noopener noreferrer">Turn images into editable layers with Magic Layers</a><br><span class="ref-source">Canva Help Center（一次ソース、Canva Pro/Teams/Education/Nonprofit 限定機能）</span></li>
+                        <li><a href="https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/" target="_blank" rel="noopener noreferrer">Everything new in our Google AI subscriptions, fresh from I/O 2026</a><br><span class="ref-source">Google 公式ブログ（一次ソース、AI Ultra 月額$100/$200への価格改定。NotebookLMの透かし解除については記載なし）</span></li>
                     </ul>
                 </div>
             </div>
@@ -389,7 +396,7 @@
             </div>
             <div class="glossary-grid">
                 <div class="glossary-item animate-on-scroll"><div class="glossary-term">インフォグラフィック</div><div class="glossary-desc">NotebookLM Studio の機能の1つ。ソースの要点を1枚の図解にまとめてくれます。2026年3月から、エディトリアル・スクラップブック・サイバーパンクなど10種類のビジュアルスタイルを選べるようになりました。</div></div>
-                <div class="glossary-item animate-on-scroll"><div class="glossary-term">AI Ultra プラン</div><div class="glossary-desc">Google の最上位級 AI サブスクリプションプラン。NotebookLM の出力から透かしを公式に消せる唯一の方法ですが、月額は高額（約$139.99〜）で、今日の講座では前提にしていません。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">AI Ultra プラン</div><div class="glossary-desc">Google の最上位級 AI サブスクリプションプラン。2026年5月の価格改定で月額$100〜$200（用途により選択）。NotebookLMの透かしが消えるという情報もありますが、Google公式には明記されていません。今日の講座では前提にしていません。</div></div>
                 <div class="glossary-item animate-on-scroll"><div class="glossary-term">Canva マジックレイヤー</div><div class="glossary-desc">1枚の画像を AI が自動解析し、文字・イラスト・背景などのパーツごとに分解して個別編集できるようにする Canva の機能。Canva Pro／Teams／Education／Nonprofit のいずれかのプランが必要で、無料プランでは使えません。</div></div>
                 <div class="glossary-item animate-on-scroll"><div class="glossary-term">運営推進会議</div><div class="glossary-desc">地域密着型サービスなどで開催が定められている会議。利用者・家族代表、地域包括支援センター、市町村担当者などが集まり、施設の運営状況を共有し意見交換を行います。</div></div>
                 <div class="glossary-item animate-on-scroll"><div class="glossary-term">ブリーフィング ドキュメント</div><div class="glossary-desc">NotebookLM Studio が生成する、要点を整理した資料フォーマットの1つ。Vol.6で紹介済みですが、今日の「簡単にする」ワークでも活用できます。</div></div>
