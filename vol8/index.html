@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja" class="vol8">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vol.8（仮） スマホ入力を、シートに集計する｜AI Studio×スプレッドシート連携編 | 介護×AI はじめの一歩</title>
+    <meta name="description" content="介護×AI講座の第8回（準備中・仮資料）。AI Studioのビルド機能とGoogleスプレッドシートを連携し、スマホから入力したデータがそのままシートに集計されるアプリ作りに挑戦します。">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/style.css">
+    <style>
+        /* Vol.8専用カラー（Green — スプレッドシート連携） */
+        header { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #66BB6A 100%); }
+        .step-number { background: #2E7D32; }
+        .detail-section { border-top-color: #2E7D32; }
+        nav a:hover, nav a.active { background: #E8F5E9; color: #1B5E20; border-color: #2E7D32; }
+        .series-nav a:hover { background: #E8F5E9; }
+        .progress-dot.active { background: #2E7D32; }
+        .workflow { background: #E8F5E9; }
+        .workflow-title { color: #1B5E20; }
+        .workflow-num { background: #2E7D32; }
+        .workflow-link { background: #2E7D32; }
+        .workflow-link:hover { background: #1B5E20; }
+        .highlight-box.info { background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border-left-color: #2E7D32; }
+        .term { color: #2E7D32; border-bottom-color: #2E7D32; }
+        .glossary-item { border-left-color: #2E7D32; }
+        .glossary-term { color: #2E7D32; }
+        .section-header h2 { color: #1B5E20; }
+        h3 { border-left-color: #2E7D32; }
+        .text-primary { color: #2E7D32; }
+        .copy-btn { background: #2E7D32; }
+        .copy-btn:hover { background: #1B5E20; }
+        .prompt-label { background: #2E7D32; }
+        .scroll-btn.to-top { background: #2E7D32; }
+        .scroll-btn.to-top:hover { background: #1B5E20; }
+        .link-card:hover { border-color: #2E7D32; }
+        .link-arrow { color: #2E7D32; }
+        .problem-text .solution { color: #2E7D32; }
+        .workflow-list-num { background: #2E7D32; }
+        /* 参考リンク */
+        .reference-links li { margin-bottom: 12px; line-height: 1.5; }
+        .reference-links li:last-child { margin-bottom: 0; }
+        .reference-links a { color: #1B5E20; font-weight: 500; text-decoration: underline; word-break: break-word; }
+        .reference-links a:hover { color: #2E7D32; }
+        .reference-links .ref-source { display: inline-block; margin-top: 2px; font-size: 12px; color: #757575; }
+        /* サンプル資料ボックス */
+        .sample-doc { background: #FAFAFA; border: 1px solid #E0E0E0; border-radius: 8px; padding: 16px 18px; margin: 12px 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+        /* 仮資料バナー */
+        .draft-banner { background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); border: 2px dashed #F57C00; border-radius: 12px; padding: 20px 24px; margin-bottom: 28px; }
+        .draft-banner strong { color: #E65100; display: flex; align-items: center; gap: 10px; font-size: var(--font-lg); margin-bottom: 8px; }
+        .draft-banner p { margin: 0; color: #5D4037; }
+    </style>
+</head>
+<body>
+    <!-- シリーズナビゲーション -->
+    <div class="series-nav">
+        <div class="series-nav-inner">
+            <a href="/" class="series-nav-item nav-list">一覧</a>
+            <a href="/vol7/" class="series-nav-item">&larr; Vol.7</a>
+            <div class="series-progress">
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.1"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.2"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.3"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.4"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.5"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.6"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot completed" title="Vol.7"></span></div>
+                <span class="progress-line completed"></span>
+                <div class="progress-step"><span class="progress-dot active" title="Vol.8"></span></div>
+            </div>
+            <span class="series-nav-item disabled">Vol.9 &rarr;</span>
+        </div>
+    </div>
+
+    <header id="top">
+        <div class="header-content">
+            <div class="badge">Vol.8（仮）・約2時間予定</div>
+            <h1>介護×AI スマホ入力を、シートに集計する</h1>
+            <p>AI Studioの「ビルド」機能で、使い慣れたスプレッドシートとつながるアプリを作る</p>
+        </div>
+    </header>
+
+    <nav role="navigation" aria-label="メインナビゲーション">
+        <ul>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('intro')" onkeydown="handleNavKey(event, 'intro')">はじめに</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('overview')" onkeydown="handleNavKey(event, 'overview')">プログラム</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('details')" onkeydown="handleNavKey(event, 'details')">詳細</a></li>
+            <li><a tabindex="0" role="button" onclick="scrollToSection('glossary')" onkeydown="handleNavKey(event, 'glossary')">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="intro" class="container">
+            <div class="section-header">
+                <h2><span class="icon">👋</span>はじめに</h2>
+                <p>AI Studioでつくったアプリと、見慣れたスプレッドシートをつなげます</p>
+            </div>
+
+            <div class="draft-banner animate-on-scroll">
+                <strong>🚧 このページは準備中の仮資料です</strong>
+                <p>次回（<strong>2026年8月17日（月）10:00〜</strong>）に向けて内容を検討中です。プログラムの時間配分・ワーク素材・プロンプト文言は、当日までに変更される可能性があります。</p>
+            </div>
+
+            <div class="card intro-card animate-on-scroll">
+                <p class="text-lg">Vol.4では、AI Studioの「Build」機能で<strong>Firebase連携</strong>（ログイン＋専用データベースへの保存）を体験し、「閉じても消えないアプリ」を作りました。</p>
+                <p class="text-lg">今日 Vol.8 のお題は、<strong>「スマホ入力を、シートに集計する」</strong>。AI Studioが新しくGoogle Workspaceと直接つながるようになったので、今回はアプリの保存先に、皆さんが使い慣れた<strong>Googleスプレッドシート</strong>を使います。</p>
+                <p>専用データベースを覚える必要はありません。今すでにスプレッドシートで記録・集計しているものがあれば、それを<strong>スマホ入力できるアプリ</strong>に進化させるイメージです。</p>
+            </div>
+
+            <h3>Vol.1〜Vol.7でやってきたこと（復習）</h3>
+            <div class="card animate-on-scroll">
+                <ul class="problem-list">
+                    <li><span class="problem-icon">💬</span><div class="problem-text"><div class="problem">Vol.1〜2</div><div class="solution">→ Geminiとの会話、画像生成、Webページ・チャットボット作成</div></div></li>
+                    <li><span class="problem-icon">📚</span><div class="problem-text"><div class="problem">Vol.3</div><div class="solution">→ NotebookLMで資料をポッドキャスト・マインドマップに</div></div></li>
+                    <li><span class="problem-icon">🔐</span><div class="problem-text"><div class="problem">Vol.4</div><div class="solution">→ AI StudioのBuildでログイン・データ保存付きアプリを作成 <strong>← 今日ここから発展します！</strong></div></div></li>
+                    <li><span class="problem-icon">🤖</span><div class="problem-text"><div class="problem">Vol.5</div><div class="solution">→ Gem × NotebookLMで施設の頭脳を持ったAIアシスタント</div></div></li>
+                    <li><span class="problem-icon">🔄</span><div class="problem-text"><div class="problem">Vol.6</div><div class="solution">→ ここまでの振り返り、NotebookLM Studioの棚卸し</div></div></li>
+                    <li><span class="problem-icon">📊</span><div class="problem-text"><div class="problem">Vol.7</div><div class="solution">→ NotebookLMで資料を「簡単に」「詳しく」「2枚にぎゅっと」仕立て直し</div></div></li>
+                </ul>
+            </div>
+
+            <h3 id="security-rule">⚠️ 今日いちばん大事なルール</h3>
+            <div class="highlight-box warning animate-on-scroll">
+                <strong>🚫 本物の職員情報・利用者情報を入力しない</strong>
+                <p class="mb-sm">今日は<strong>架空の「スタッフ自己評価シート」サンプル</strong>を使って練習します。実在の職員名・評価点・利用者情報は絶対に入力しないでください。</p>
+                <p class="mb-0">ご自身の施設の本物のデータで試したい場合は、今日の練習で流れをつかんだうえで、<strong>Google Workspace など個人情報を安全に扱える環境</strong>で改めて行ってください（Vol.5 の環境比較を参照）。</p>
+            </div>
+
+            <h3>今日のゴール</h3>
+            <div class="highlight-box tip animate-on-scroll">
+                <strong>🎯 2時間後にできるようになること</strong>
+                <ul>
+                    <li>AI Studioの<strong>Build機能でGoogle Workspace（スプレッドシート）と連携</strong>する方法がわかる</li>
+                    <li>スマホから入力したデータが、<strong>そのままスプレッドシートに追記</strong>される仕組みを作れる</li>
+                    <li>スプレッドシートに貯まったデータを、アプリ画面で<strong>集計・見える化</strong>できる</li>
+                    <li>Vol.4の「専用データベース」との<strong>違いと使い分け</strong>がわかる</li>
+                    <li>自分の現場で「今スプレッドシートで管理しているもの」を<strong>アプリ化するイメージ</strong>が持てる</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="overview" class="container">
+            <div class="section-header">
+                <h2><span class="icon">📚</span>プログラム概要</h2>
+                <p>スプレッドシートと連携するアプリ作りワーク（仮）</p>
+            </div>
+            <div class="program-overview">
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step1')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step1')"><div class="step-number">1</div><div class="step-content"><div class="step-title">オープニング（活用シェア）</div><div class="step-desc">「最近 AI 使ってますか？」を一人ずつ。Vol.7からの続き</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step2')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step2')"><div class="step-number">2</div><div class="step-content"><div class="step-title">今日のゴール確認＋Vol.4との違い</div><div class="step-desc">「専用データベース」と「スプレッドシート連携」の使い分けを紹介</div></div><div class="step-time">10分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step3')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step3')"><div class="step-number">3</div><div class="step-content"><div class="step-title">メインワーク①：シート準備＋アプリの土台作成【本編】</div><div class="step-desc">架空のスタッフ自己評価シートを題材に、フォームアプリとスプレッドシートをつなぐ</div></div><div class="step-time">40分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step program-step-break animate-on-scroll" onclick="scrollToSection('step4')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step4')"><div class="step-number">4</div><div class="step-content"><div class="step-title">休憩 ☕</div><div class="step-desc">一息つきましょう</div></div><div class="step-time">10分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step5')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step5')"><div class="step-number">5</div><div class="step-content"><div class="step-title">メインワーク②：反映確認＆集計に挑戦【本編】</div><div class="step-desc">送信したデータがシートに増えることを確認し、集計表示に改良</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+                <div class="program-step animate-on-scroll" onclick="scrollToSection('step6')" tabindex="0" role="button" onkeydown="handleNavKey(event, 'step6')"><div class="step-number">6</div><div class="step-content"><div class="step-title">用途別展開＋まとめ＋次回予告</div><div class="step-desc">出勤簿・研修チェックなど、他の記録への応用アイデア</div></div><div class="step-time">20分</div><div class="step-arrow">&rarr;</div></div>
+            </div>
+        </section>
+
+        <section id="details" class="container-narrow">
+            <div class="section-header">
+                <h2><span class="icon">📖</span>プログラム詳細</h2>
+                <p>各ステップの内容と、操作手順を確認（仮）</p>
+            </div>
+
+            <!-- Step 1: オープニング -->
+            <div id="step1" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">1</div><div class="detail-header-content"><h3>オープニング（活用シェア）</h3><div class="time">⏱ 20分</div></div></div>
+                <p>Vol.7に引き続き、<strong>アイスブレイクを兼ねた活用シェア</strong>から始めます。</p>
+
+                <div class="highlight-box info">
+                    <strong>💬 一人ひとりに伺います</strong>
+                    <p class="mb-sm">「<strong>最近、AI 使ってますか？</strong>」を、お一人ずつ伺います。</p>
+                    <p class="mb-0">使っていれば「何を、どんなふうに」を一言。使っていなければ「使ってないです」だけで全然 OK です。<strong>正解はありません</strong>、現状をそのまま教えてください。</p>
+                </div>
+            </div>
+
+            <!-- Step 2: 今日のゴール確認＋Vol.4との違い -->
+            <div id="step2" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">2</div><div class="detail-header-content"><h3>今日のゴール確認＋Vol.4との違い</h3><div class="time">⏱ 10分</div></div></div>
+                <p>本編に入る前に、<strong>Vol.4で作った「専用データベース付きアプリ」</strong>との違いを整理します。どちらも AI Studio の Build 機能を使いますが、データの置き場所が違います。</p>
+
+                <div class="highlight-box info">
+                    <strong>🗂️ データの置き場所を選べます</strong>
+                    <table class="comparison-table">
+                        <thead><tr><th></th><th>Vol.4（専用データベース）</th><th>Vol.8（スプレッドシート連携）</th></tr></thead>
+                        <tbody>
+                            <tr><td>データの置き場所</td><td>Firestore（専用データベース）</td><td><strong>使い慣れたGoogleスプレッドシート</strong></td></tr>
+                            <tr><td>向いている場面</td><td>ログイン管理など本格運用</td><td><strong>今すでにシートで記録している業務のアプリ化</strong></td></tr>
+                            <tr><td>データの見え方</td><td>使う人はアプリを経由しないと見られない</td><td><strong>いつものシート画面でもそのまま見られる</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>📰 新しくできるようになったこと</strong>
+                    <p class="mb-0">AI StudioのBuild機能から、Google Workspace（スプレッドシートやドライブ）に<strong>直接つながる</strong>機能が追加されました。今日はこれを使って、スプレッドシートの上にアプリを作ります。</p>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>📚 出典（一次ソース）</strong>
+                    <ul class="mb-0 reference-links">
+                        <li><a href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-studio-io-2026/" target="_blank" rel="noopener noreferrer">Google I/O 2026で発表したGoogle AI Studioの最新ニュース</a><br><span class="ref-source">Google 公式ブログ（2026年5月・一次ソース）</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 3: メインワーク① -->
+            <div id="step3" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">3</div><div class="detail-header-content"><h3>メインワーク①：シート準備＋アプリの土台作成【本編】</h3><div class="time">⏱ 40分</div></div></div>
+                <p>今日の主役ワークです。<strong>架空の「スタッフ自己評価シート」</strong>を題材に、スマホから入力できるフォームアプリを作り、Googleスプレッドシートとつなぎます。</p>
+
+                <div class="highlight-box tip">
+                    <strong>✨ 今日の感動ポイント</strong>
+                    <ul class="mb-0">
+                        <li>紙やその場限りの入力が、<strong>スマホからワンタップで送信</strong>できるようになる</li>
+                        <li>送信した内容が、<strong>見慣れたスプレッドシートに自動で増えていく</strong></li>
+                    </ul>
+                </div>
+
+                <div class="workflow">
+                    <div class="workflow-title">📍 このステップの流れ（仮）</div>
+                    <div class="workflow-steps">
+                        <div class="workflow-step"><div class="workflow-num">1</div><div class="workflow-text"><strong>架空データでスプレッドシートを1つ用意</strong>（3分）<br>新しいスプレッドシートを作り、下の見出し行をコピーして1行目に貼り付け</div></div>
+                        <div class="workflow-step"><div class="workflow-num">2</div><div class="workflow-text"><strong>AI Studio の「Build」を開く</strong>（2分）<br><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="workflow-link">AI Studio を開く</a></div></div>
+                        <div class="workflow-step"><div class="workflow-num">3</div><div class="workflow-text"><strong>プロンプトでフォームアプリの土台を作る</strong>（10分）<br>下の「アプリの土台」プロンプトをチャットに送信</div></div>
+                        <div class="workflow-step"><div class="workflow-num">4</div><div class="workflow-text"><strong>スプレッドシートと連携する</strong>（10分）<br>下の「シート連携」プロンプトを送信し、用意したスプレッドシートを指定</div></div>
+                        <div class="workflow-step"><div class="workflow-num">5</div><div class="workflow-text"><strong>入力して送信してみる</strong>（10分）<br>架空の内容で1件送信し、動作を確認</div></div>
+                        <div class="workflow-step"><div class="workflow-num">6</div><div class="workflow-text"><strong>感想シェア</strong>（5分）<br>「思ったより簡単だった／難しかった」を軽くシェア</div></div>
+                    </div>
+                </div>
+
+                <div class="prompt-group">
+                    <div class="prompt-group-title">📄 ワーク素材（架空・研修用サンプル）</div>
+                    <div class="highlight-box warning" style="margin-bottom: 16px;">
+                        <strong>⚠️ すべて架空のデータです</strong>
+                        <p class="mb-0">項目名はサンプルです。実際の評価シートをお持ちの方も、<strong>今日はこのサンプルで練習</strong>してください（安全ルール参照）。</p>
+                    </div>
+                    <div class="prompt-card">
+                        <div class="prompt-label">スプレッドシートの見出し行（架空・研修用サンプル）</div>
+                        <div class="prompt-text sample-doc">記入日	評価者区分（本人／上司）	①挨拶・身だしなみ	②報告・連絡・相談	③安全配慮（ヒヤリハットへの気づき）	④チームワーク	⑤利用者・ご家族への対応	コメント</div>
+                        <button class="copy-btn" onclick="copyPrompt(this)" aria-label="見出し行をクリップボードにコピー">コピーする</button>
+                    </div>
+                </div>
+
+                <div class="prompt-group">
+                    <div class="prompt-group-title">🛠️ アプリ作成プロンプト集</div>
+                    <div class="prompt-card"><div class="prompt-label">① アプリの土台</div><div class="prompt-text">スタッフ向けの自己評価フォームアプリを作ってください。次の5項目を1〜5の5段階で評価する入力欄と、自由記述のコメント欄、送信ボタンを用意してください。評価者区分（本人／上司）も選べるようにしてください。送信した日付（記入日）は、入力させずに送信時の日付を自動で記録してください。日本語で表示してください。
+①挨拶・身だしなみ
+②報告・連絡・相談
+③安全配慮（ヒヤリハットへの気づき）
+④チームワーク
+⑤利用者・ご家族への対応</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                    <div class="prompt-card"><div class="prompt-label">② シート連携</div><div class="prompt-text">このフォームで送信した内容を、指定したGoogleスプレッドシートに1行ずつ追記するようにしてください。列の並びは「記入日、評価者区分、①〜⑤の点数、コメント」の順にしてください。</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>💡 ポイント</strong>
+                    <p class="mb-0">うまくいかなくても、<strong>チャットで「〇〇を変えて」と頼めばAIが修正</strong>してくれます。一度で完璧を目指さなくて大丈夫です。</p>
+                </div>
+            </div>
+
+            <!-- Step 4: 休憩 -->
+            <div id="step4" class="detail-section detail-section-compact detail-section-break animate-on-scroll">
+                <div class="detail-header"><div class="step-number">4</div><div class="detail-header-content"><h3>休憩 ☕</h3><p style="margin: 8px 0 0 0; color: #795548;">一息つきましょう。水分補給やストレッチをどうぞ。</p></div></div>
+            </div>
+
+            <!-- Step 5: メインワーク② -->
+            <div id="step5" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">5</div><div class="detail-header-content"><h3>メインワーク②：反映確認＆集計に挑戦【本編】</h3><div class="time">⏱ 20分</div></div></div>
+                <p>アプリから送信したデータが、<strong>本当にスプレッドシートに増えているか</strong>を確認し、さらに一歩進んで<strong>集計・見える化</strong>に挑戦します。</p>
+
+                <div class="workflow">
+                    <div class="workflow-title">📍 このステップの流れ（仮）</div>
+                    <div class="workflow-steps">
+                        <div class="workflow-step"><div class="workflow-num">1</div><div class="workflow-text"><strong>架空データを何件か送信する</strong>（5分）<br>フォームから2〜3件、内容を変えて送信</div></div>
+                        <div class="workflow-step"><div class="workflow-num">2</div><div class="workflow-text"><strong>スプレッドシート側を開いて確認</strong>（5分）<br>送信した件数ぶん、行が増えているか確認</div></div>
+                        <div class="workflow-step"><div class="workflow-num">3</div><div class="workflow-text"><strong>集計表示に改良する</strong>（10分）<br>下の「集計・見える化」プロンプトを送信</div></div>
+                    </div>
+                </div>
+
+                <div class="prompt-group">
+                    <div class="prompt-group-title">📊 集計プロンプト</div>
+                    <div class="prompt-card"><div class="prompt-label">③ 集計・見える化</div><div class="prompt-text">スプレッドシートに貯まったデータから、①〜⑤の項目ごとの平均点を計算して、アプリの画面に一覧表示してください。可能であれば簡単なグラフでも見せてください。</div><button class="copy-btn" onclick="copyPrompt(this)" aria-label="プロンプトをクリップボードにコピー">コピーする</button></div>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>💡 ポイント</strong>
+                    <p class="mb-0">スプレッドシートは今までどおりの見慣れた画面のままです。<strong>入力だけをスマホアプリに置き換えられる</strong>のが、この方法の強みです。</p>
+                </div>
+            </div>
+
+            <!-- Step 6: まとめ -->
+            <div id="step6" class="detail-section animate-on-scroll">
+                <div class="detail-header"><div class="step-number">6</div><div class="detail-header-content"><h3>用途別展開＋まとめ＋次回予告</h3><div class="time">⏱ 20分</div></div></div>
+                <p>今日の「スマホ入力→スプレッドシート集計」は、<strong>スタッフ自己評価だけのものではありません</strong>。同じやり方で、いろんな記録に応用できます。</p>
+
+                <h3>他にも応用できる記録アイデア</h3>
+                <div class="card animate-on-scroll">
+                    <ul class="problem-list">
+                        <li><span class="problem-icon">📝</span><div class="problem-text"><div class="problem">出勤簿・シフト希望の提出</div><div class="solution">→ 紙の提出をスマホ入力に置き換え、シートで自動集計</div></div></li>
+                        <li><span class="problem-icon">⚠️</span><div class="problem-text"><div class="problem">ヒヤリハット報告</div><div class="solution">→ その場でスマホ送信、シート上で件数・傾向を集計</div></div></li>
+                        <li><span class="problem-icon">🎓</span><div class="problem-text"><div class="problem">研修理解度チェック</div><div class="solution">→ 受講後にスマホで回答、正答率をシートで見える化</div></div></li>
+                        <li><span class="problem-icon">🚐</span><div class="problem-text"><div class="problem">送迎チェックリスト</div><div class="solution">→ 乗降時の確認項目をスマホ入力、シートに記録が残る</div></div></li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>💬 みんなで考えてみよう</strong>
+                    <p class="mb-0">「自分の職場で、今スプレッドシートで管理しているものは何ですか？」<br>今日の作り方が使えそうか、<strong>隣の人とシェア</strong>してみましょう！</p>
+                </div>
+
+                <h3>今日のまとめ（仮）</h3>
+                <div class="highlight-box tip animate-on-scroll">
+                    <strong>🎉 今日できるようになったこと</strong>
+                    <ul>
+                        <li>AI StudioのBuild機能で<strong>Google Workspace（スプレッドシート）と連携</strong>できた</li>
+                        <li>スマホ入力が<strong>そのままスプレッドシートに追記</strong>される仕組みを作れた</li>
+                        <li>シートのデータを<strong>集計・見える化</strong>できた</li>
+                        <li>Vol.4の「専用データベース」との<strong>使い分け</strong>がわかった</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box info">
+                    <strong>💡 次回までの過ごし方（無理しない範囲で）</strong>
+                    <ul>
+                        <li>今日作ったアプリを、<strong>架空データのまま</strong>もう一度触ってみる</li>
+                        <li>「今スプレッドシートで管理しているもの」を思い浮かべてメモしておく</li>
+                        <li>「本物のデータで使うにはどんな環境が必要か」、Vol.5 の環境比較を見返しておく</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box accent">
+                    <strong>📅 次回予告：Vol.9</strong>
+                    <p class="mb-0">皆さんの声をもとに、次回テーマを準備します。お楽しみに！</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="glossary" class="container">
+            <div class="section-header">
+                <h2><span class="icon">📖</span>用語集</h2>
+                <p>今日出てきた新しい用語</p>
+            </div>
+            <div class="glossary-grid">
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">Google Workspace連携</div><div class="glossary-desc">AI Studio Build機能の中から、Googleスプレッドシートやドライブに直接つながる機能。2026年5月のGoogle I/O 2026で発表されました。専用データベースを用意しなくても、使い慣れたスプレッドシートをアプリのデータ置き場にできます。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">Googleスプレッドシート</div><div class="glossary-desc">Googleが提供する表計算ソフト。多くの施設で記録・集計にすでに使われているツールです。今日はこれをアプリのデータ保存先として使います。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">見出し行（ヘッダー行）</div><div class="glossary-desc">スプレッドシートの一番上の行に入れる、各列の名前。「記入日」「コメント」のように、その列に何のデータが入るかを示します。</div></div>
+                <div class="glossary-item animate-on-scroll"><div class="glossary-term">Firestore（Vol.4で登場）</div><div class="glossary-desc">Vol.4で使った専用データベース。今日のスプレッドシート連携とは違い、アプリの中でしかデータを見られませんが、ログイン管理など本格的な運用に向いています。</div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <p>介護×AI はじめの一歩 Vol.8（仮） | 入門講座資料</p>
+        <div class="footer-banner">
+            <a href="https://one-stream.io/user/CwGemEM3sSOZX6f5uhBm0jUJUs93/playlist/c203a473-fa9d-404e-917d-b1886ede8a84" target="_blank" rel="noopener noreferrer">
+                <img src="/public/horiemon13-gpt.png" alt="ChatGPT資格試験対策コース">
+            </a>
+        </div>
+    </footer>
+
+    <div class="scroll-buttons">
+        <button class="scroll-btn to-top" onclick="scrollToTop()" aria-label="ページトップへ戻る" title="トップへ">↑</button>
+        <button class="scroll-btn to-footer" onclick="scrollToFooter()" aria-label="フッターへ移動" title="関連講座を見る">↓</button>
+    </div>
+
+    <script>
+        function handleNavKey(event, id) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); scrollToSection(id); } }
+        function scrollToSection(id) { const element = document.getElementById(id); if (element) { const navHeight = document.querySelector('nav').offsetHeight; const seriesNavHeight = document.querySelector('.series-nav').offsetHeight; const elementPosition = element.getBoundingClientRect().top + window.pageYOffset; window.scrollTo({ top: elementPosition - navHeight - seriesNavHeight - 20, behavior: 'smooth' }); } }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToFooter() { document.getElementById('footer').scrollIntoView({ behavior: 'smooth' }); }
+        function updateScrollButtons() { const scrollTop = window.pageYOffset; const windowHeight = window.innerHeight; const documentHeight = document.documentElement.scrollHeight; const scrollBottom = documentHeight - scrollTop - windowHeight; const toTopBtn = document.querySelector('.scroll-btn.to-top'); const toFooterBtn = document.querySelector('.scroll-btn.to-footer'); if (scrollTop > 200) { toTopBtn.classList.add('visible'); } else { toTopBtn.classList.remove('visible'); } if (scrollBottom > 200) { toFooterBtn.classList.add('visible'); } else { toFooterBtn.classList.remove('visible'); } }
+        window.addEventListener('scroll', updateScrollButtons); updateScrollButtons();
+        function copyPrompt(button) { const promptCard = button.closest('.prompt-card'); const text = promptCard.querySelector('.prompt-text').textContent; navigator.clipboard.writeText(text).then(() => { const originalText = button.textContent; button.textContent = 'コピーしました！'; button.classList.add('copied'); setTimeout(() => { button.textContent = originalText; button.classList.remove('copied'); }, 2000); }).catch(err => { const textarea = document.createElement('textarea'); textarea.value = text; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea); button.textContent = 'コピーしました！'; button.classList.add('copied'); setTimeout(() => { button.textContent = 'コピーする'; button.classList.remove('copied'); }, 2000); }); }
+        const observer = new IntersectionObserver((entries) => { entries.forEach((entry, index) => { if (entry.isIntersecting) { setTimeout(() => { entry.target.classList.add('visible'); }, index * 50); } }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }); document.querySelectorAll('.animate-on-scroll').forEach(el => { observer.observe(el); });
+        document.querySelectorAll('.term').forEach(term => { term.addEventListener('click', function(e) { e.stopPropagation(); document.querySelectorAll('.term').forEach(t => { if (t !== this) t.classList.remove('active'); }); this.classList.toggle('active'); }); }); document.addEventListener('click', function(e) { if (!e.target.closest('.term')) { document.querySelectorAll('.term').forEach(t => t.classList.remove('active')); } });
+        window.addEventListener('scroll', function() { const sections = document.querySelectorAll('section[id]'); const navLinks = document.querySelectorAll('nav a'); let current = ''; sections.forEach(section => { const sectionTop = section.offsetTop; if (pageYOffset >= sectionTop - 200) { current = section.getAttribute('id'); } }); navLinks.forEach(link => { link.classList.remove('active'); const onclick = link.getAttribute('onclick'); if (onclick && onclick.includes(current)) { link.classList.add('active'); } }); });
+    </script>
+</body>
+</html>
